@@ -182,6 +182,10 @@ jobs:
       # overrides, which pnpm's build order does not see.
       - name: Build the backend (embedded pod + the packages browser reads)
         working-directory: synap-backend
+        env:
+          # The api build (tsc) outgrew node's default heap on the macOS runner
+          # (exit 134, 26 Dec 2026). Same ceiling the backend's own typecheck sets.
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
           pnpm install --frozen-lockfile
           pnpm exec turbo run build --filter=api... --filter=@synap-core/api-types
